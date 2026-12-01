@@ -1,0 +1,22 @@
+sequenceDiagram
+  actor User
+  participant View as Restocking.vue
+  participant api as api.js
+  participant API as FastAPI main.py
+  participant Rec as recommend_restock()
+  participant Mem as restock_orders (memory)
+  User->>View: release budget slider
+  View->>api: getRestockRecommendations(budget)
+  api->>API: GET /api/restock/recommendations?budget
+  API->>Rec: budget
+  Rec-->>API: items, total_cost, remaining_budget
+  API-->>View: recommendation JSON
+  User->>View: click Place Order
+  View->>api: createRestockOrder(budget)
+  api->>API: POST /api/restock-orders {budget}
+  API->>Rec: recompute items from server data
+  API->>Mem: append RST-0001, lead time = slowest item
+  API-->>View: 201 order
+  User->>View: open Orders tab
+  View->>API: GET /api/restock-orders
+  API-->>View: Submitted Orders, newest first
