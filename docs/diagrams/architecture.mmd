@@ -1,7 +1,7 @@
 flowchart LR
   subgraph Browser["Browser: Vue 3 SPA (Vite, port 3000)"]
     App["App.vue shell"]
-    Views["Views: Dashboard, Inventory, Orders, Spending, Demand, Reports"]
+    Views["Views: Dashboard, Inventory, Orders, Spending, Demand, Restocking, Reports"]
     Comp["Composables: useFilters, useI18n, useAuth"]
     Api["api.js (axios)"]
     App --> Views
@@ -12,12 +12,12 @@ flowchart LR
     Routes["Route handlers: main.py"]
     Filters["apply_filters, filter_by_month"]
     Models["Pydantic models"]
-    Mock["mock_data.py: lists in memory"]
+    Mock["mock_data.py: lists in memory, incl. restock_orders"]
     Routes --> Filters
     Filters --> Models
     Routes --> Mock
   end
   Data[("server/data/*.json: 7 files, no database")]
-  Api -- "HTTP GET /api/*" --> Routes
+  Api -- "HTTP GET /api/*, POST /api/restock-orders" --> Routes
   Models -- "JSON response" --> Api
   Data -- "load once at startup" --> Mock

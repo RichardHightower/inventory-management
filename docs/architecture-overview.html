@@ -51,7 +51,7 @@
 <main>
 
 <h2>System architecture</h2>
-<figure class="card fig"><img src="diagrams/architecture_imagen.png" alt="Vue 3 SPA on port 3000 calls the FastAPI server on port 8001 over HTTP GET; the server loads seven JSON files into memory at startup"><figcaption>The browser app calls the FastAPI server. The server reads the JSON files one time, at startup.</figcaption></figure>
+<figure class="card fig"><img src="diagrams/architecture_imagen.png" alt="Vue 3 SPA on port 3000 calls the FastAPI server on port 8001 over HTTP GET and one POST; the server loads seven JSON files into memory at startup"><figcaption>The browser app calls the FastAPI server. The server reads the JSON files one time, at startup.</figcaption></figure>
 
 <h2>Tech stack</h2>
 <figure class="card fig"><img src="diagrams/techstack_imagen.png" alt="Tech stack: frontend Vue 3 and Vite, backend FastAPI and Pydantic, data in seven JSON files, tooling uv, npm and pytest"><figcaption>Three layers and no database.</figcaption></figure>
@@ -75,7 +75,7 @@
       <li>Python 3.11 or later, managed with uv</li>
       <li>FastAPI 0.110+, uvicorn</li>
       <li>Pydantic 2 response models</li>
-      <li>Read-only GET endpoints</li>
+      <li>GET endpoints, plus one in-memory POST: <code>/api/restock-orders</code></li>
       <li>Auto docs at <code>/docs</code></li>
     </ul>
   </div>
@@ -85,6 +85,7 @@
     <ul>
       <li>7 JSON files, about 180 KB in total</li>
       <li>Loaded into memory at startup</li>
+      <li>Submitted restock orders live in memory only</li>
       <li>pytest with FastAPI TestClient</li>
       <li>Tests in <code>tests/backend/</code></li>
       <li><code>scripts/start.sh</code> starts both servers</li>
@@ -106,15 +107,39 @@
 </ol>
 </div>
 
+<h2>Restocking flow</h2>
+<div class="card">
+<ol class="flow">
+  <li>The user moves the budget slider on <code>/restocking</code>. On release, the view calls <code>GET /api/restock/recommendations?budget=...</code>. The budget must be a finite number of 0 or more.</li>
+  <li><code>recommend_restock()</code> in <code>main.py</code> builds one candidate per demand forecast item. The quantity is forecasted demand minus current demand. Items with no gap are dropped.</li>
+  <li>Candidates are sorted by trend priority, then by largest quantity. The server walks the list and adds each item whose line total fits the remaining budget. An item that does not fit is skipped, so a cheaper item further down can still use the rest. This is a greedy pick, not an optimal knapsack.</li>
+  <li>The response has <code>budget</code>, <code>max_budget</code> (the cost of every candidate), <code>total_cost</code>, <code>remaining_budget</code>, and <code>items</code>. The total never goes above the budget.</li>
+  <li>Place Order sends <code>POST /api/restock-orders</code> with only the budget. The server recomputes the items from its own demand data, so a client cannot change prices or quantities. A budget too small for any item returns 400.</li>
+  <li>The order lead time is the slowest item's <code>lead_time_days</code>. The expected delivery date is today plus that lead time. The ID is <code>RST-0001</code>, <code>RST-0002</code>, and so on, status <code>Submitted</code>.</li>
+  <li>The Orders tab lists these orders in Submitted Orders through <code>GET /api/restock-orders</code>, newest first.</li>
+</ol>
+</div>
+
+<h2>Demand data fields</h2>
+<table>
+  <tr><th>Field</th><th>Meaning</th></tr>
+  <tr><td><code>item_sku</code>, <code>item_name</code></td><td>Item identity</td></tr>
+  <tr><td><code>current_demand</code>, <code>forecasted_demand</code></td><td>Units now and for the next 30 days. Their difference is the restock quantity.</td></tr>
+  <tr><td><code>trend</code></td><td>increasing, stable, or decreasing. It sets the restock priority.</td></tr>
+  <tr><td><code>unit_cost</code></td><td>Cost per unit in dollars. Added for the Restocking tab.</td></tr>
+  <tr><td><code>lead_time_days</code></td><td>Days from order to delivery. Added for the Restocking tab.</td></tr>
+</table>
+
 <h2>Views and the endpoints they call</h2>
 <figure class="card fig"><img src="diagrams/endpoints_imagen.png" alt="Map of each view to the API endpoints it calls; dashed lines show Backlog.vue with no route and App.vue tasks calling a missing endpoint"><figcaption>Dashed lines show the two gaps: the Backlog view has no route, and the tasks endpoint does not exist.</figcaption></figure>
 <table>
   <tr><th>View</th><th>Route</th><th>Endpoints</th><th>Uses filters</th></tr>
   <tr><td>Dashboard</td><td><code>/</code></td><td>dashboard/summary, orders, inventory, backlog</td><td>Yes</td></tr>
   <tr><td>Inventory</td><td><code>/inventory</code></td><td>inventory</td><td>Warehouse, category</td></tr>
-  <tr><td>Orders</td><td><code>/orders</code></td><td>orders</td><td>All four</td></tr>
+  <tr><td>Orders</td><td><code>/orders</code></td><td>orders; restock-orders (Submitted Orders)</td><td>All four</td></tr>
   <tr><td>Spending (nav label "Finance")</td><td><code>/spending</code></td><td>spending/summary, monthly, categories, transactions; orders</td><td>Orders only</td></tr>
   <tr><td>Demand Forecast</td><td><code>/demand</code></td><td>demand, inventory</td><td>No</td></tr>
+  <tr><td>Restocking</td><td><code>/restocking</code></td><td>restock/recommendations; POST restock-orders</td><td>No</td></tr>
   <tr><td>Reports</td><td><code>/reports</code></td><td>reports/quarterly, reports/monthly-trends (axios direct, not through api.js)</td><td>No</td></tr>
   <tr><td>Backlog</td><td><span class="missing">no route</span></td><td>backlog, inventory</td><td>No</td></tr>
 </table>
@@ -128,14 +153,14 @@
     <strong>Backlog view is not routed.</strong> <code>views/Backlog.vue</code> exists, but <code>main.js</code> has no route for it and the nav has no link. The Dashboard shows backlog data instead.
   </div>
   <div class="card">
-    <strong>State is in memory only.</strong> The server has no write endpoints and no database. A server restart reloads the JSON files.
+    <strong>State is in memory only.</strong> There is no database. The one write endpoint, <code>POST /api/restock-orders</code>, appends to a list in <code>mock_data.py</code>. A server restart reloads the JSON files and clears all submitted restock orders.
   </div>
   <div class="card">
     <strong>Hard-coded base URL.</strong> <code>api.js</code> and <code>Reports.vue</code> use <code>http://localhost:8001</code>. The Vite config has no proxy.
   </div>
 </div>
 
-<footer>Generated on December 1, 2026 from the <code>new_features</code> branch. Sources: <code>server/main.py</code>, <code>server/mock_data.py</code>, <code>client/src/main.js</code>, <code>client/src/api.js</code>, <code>client/src/composables/useFilters.js</code>, <code>client/package.json</code>, <code>server/pyproject.toml</code>.</footer>
+<footer>Note: the three diagram PNGs for architecture, endpoints, and tech stack predate the Restocking tab. Regenerate them from the .mmd and infographic sources. Generated on December 1, 2026 from the <code>new_features</code> branch. Sources: <code>server/main.py</code>, <code>server/mock_data.py</code>, <code>client/src/main.js</code>, <code>client/src/api.js</code>, <code>client/src/composables/useFilters.js</code>, <code>client/package.json</code>, <code>server/pyproject.toml</code>.</footer>
 </main>
 </body>
 </html>

@@ -14,7 +14,7 @@ sections:
     points: ["Python FastAPI on uvicorn", "Port 8001, auto docs at /docs", "Pydantic 2 response models"]
   - label: Data
     visual: icons
-    points: ["Seven JSON files in server/data", "Loaded once at startup", "Restart the server to reload"]
+    points: ["Seven JSON files in server/data", "Loaded once at startup", "Restart reloads and clears restock orders"]
   - label: Tooling
     visual: checklist
     points: ["uv for Python packages", "npm for the client", "pytest for backend tests"]
