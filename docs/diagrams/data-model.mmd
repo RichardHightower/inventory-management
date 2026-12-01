@@ -1,0 +1,51 @@
+erDiagram
+  INVENTORY_ITEM {
+    string sku
+    string name
+    string category
+    string warehouse
+    int quantity_on_hand
+    int reorder_point
+    float unit_cost
+  }
+  ORDER {
+    string order_number
+    string customer
+    string status
+    string warehouse
+    date order_date
+    float total_value
+  }
+  DEMAND_FORECAST {
+    string item_sku
+    int current_demand
+    int forecasted_demand
+    string trend
+    float unit_cost
+    int lead_time_days
+  }
+  BACKLOG_ITEM {
+    string order_id
+    string item_sku
+    int quantity_needed
+    int quantity_available
+    string priority
+  }
+  PURCHASE_ORDER {
+    string backlog_item_id
+    string supplier_name
+    int quantity
+  }
+  RESTOCK_ORDER {
+    string id
+    float budget
+    float total_cost
+    int lead_time_days
+    date expected_delivery
+  }
+  ORDER ||--o{ INVENTORY_ITEM : "items by sku"
+  DEMAND_FORECAST }o--|| INVENTORY_ITEM : "item_sku"
+  BACKLOG_ITEM }o--|| ORDER : "order_id"
+  BACKLOG_ITEM }o--|| INVENTORY_ITEM : "item_sku"
+  PURCHASE_ORDER |o--|| BACKLOG_ITEM : "backlog_item_id"
+  RESTOCK_ORDER ||--|{ DEMAND_FORECAST : "lines from"

@@ -1,0 +1,13 @@
+flowchart TD
+  A["Budget from slider"] --> B["One candidate per forecast item"]
+  B --> C{"Forecast gap > 0?"}
+  C -- "no" --> D["Drop item"]
+  C -- "yes" --> E["Quantity = forecasted minus current demand"]
+  E --> F["Sort: trend priority, then largest quantity"]
+  F --> G{"Line total fits remaining budget?"}
+  G -- "yes" --> H["Add item, subtract line total"]
+  G -- "no" --> I["Skip item, try next"]
+  H --> J["Next candidate"]
+  I --> J
+  J --> G
+  J --> K["Return items, total_cost, remaining_budget"]

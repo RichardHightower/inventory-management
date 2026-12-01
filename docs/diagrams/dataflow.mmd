@@ -1,0 +1,18 @@
+sequenceDiagram
+  actor User
+  participant FilterBar as FilterBar.vue
+  participant useFilters as useFilters.js
+  participant View as Dashboard view
+  participant api as api.js
+  participant FastAPI as FastAPI main.py
+  participant Data as In-memory data
+  User->>FilterBar: pick Time Period, Location, Category, Status
+  FilterBar->>useFilters: set shared refs
+  useFilters->>View: filter values change
+  View->>api: getCurrentFilters()
+  api->>FastAPI: GET /api/orders?warehouse&month
+  FastAPI->>Data: apply_filters, filter_by_month
+  Data-->>FastAPI: filtered list
+  FastAPI-->>api: JSON validated by Pydantic
+  api-->>View: store raw data in a ref
+  View-->>User: computed KPIs, charts, tables
