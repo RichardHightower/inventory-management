@@ -38,7 +38,8 @@
   ol.flow { counter-reset: s; list-style: none; padding: 0; margin: 0; }
   ol.flow li { counter-increment: s; position: relative; padding: 8px 0 8px 40px; }
   ol.flow li::before { content: counter(s); position: absolute; left: 0; top: 7px; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 13px; text-align: center; line-height: 26px; }
-  .fig { padding: 12px; margin: 0 0 16px; } .fig img { width: 100%; height: auto; display: block; border-radius: 6px; } .fig figcaption { color: var(--muted); font-size: 13px; margin-top: 8px; }
+  .fig { padding: 12px; margin: 0 0 16px; } .hero { margin: 0 0 24px; padding: 0; border: none; } .hero img { border-radius: 10px; }
+  .fig img { width: 100%; height: auto; display: block; border-radius: 6px; } .fig figcaption { color: var(--muted); font-size: 13px; margin-top: 8px; }
   svg text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   footer { color: var(--muted); font-size: 13px; margin-top: 48px; }
 </style>
@@ -46,9 +47,14 @@
 <body>
 <header>
   <h1>Catalyst Components: Factory Inventory Management</h1>
-  <p>Architecture overview: system layout, tech stack, and data flow</p>
+  <p>Design overview, version 2: system layout, tech stack, data flow, the Restocking feature, and the data model</p>
 </header>
 <main>
+<figure class="fig hero"><img src="diagrams/hero_imagen.png" alt="Illustration of a warehouse with a dashboard overlay, a budget slider, and a laptop connected to a server"></figure>
+
+<h2>The app at a glance</h2>
+<figure class="card fig"><img src="diagrams/app-at-a-glance_imagen.png" alt="Seven views, one write path for restock orders, seven JSON files loaded at server start, and three known gaps"><figcaption>Seven views share four filters. The only write is a restock order, which the server keeps in memory.</figcaption></figure>
+
 
 <h2>System architecture</h2>
 <figure class="card fig"><img src="diagrams/architecture_imagen.png" alt="Vue 3 SPA on port 3000 calls the FastAPI server on port 8001 over HTTP GET and one POST; the server loads seven JSON files into memory at startup"><figcaption>The browser app calls the FastAPI server. The server reads the JSON files one time, at startup.</figcaption></figure>
@@ -108,6 +114,8 @@
 </div>
 
 <h2>Restocking flow</h2>
+<figure class="card fig"><img src="diagrams/restocking_imagen.png" alt="Sequence from the budget slider to recommendations, Place Order, the POST that recomputes items on the server, and Submitted Orders on the Orders tab"><figcaption>The client sends only the budget. The server recomputes the items, so a client cannot change prices or quantities.</figcaption></figure>
+<figure class="card fig"><img src="diagrams/restock-algorithm_imagen.png" alt="Flowchart of the greedy restock pick: drop items with no forecast gap, sort by trend and quantity, add each item that fits the remaining budget, skip the rest"><figcaption>The pick is greedy. A skipped item leaves room for a cheaper item further down the list.</figcaption></figure>
 <div class="card">
 <ol class="flow">
   <li>The user moves the budget slider on <code>/restocking</code>. On release, the view calls <code>GET /api/restock/recommendations?budget=...</code>. The budget must be a finite number of 0 or more.</li>
@@ -120,7 +128,9 @@
 </ol>
 </div>
 
-<h2>Demand data fields</h2>
+<h2>Data model</h2>
+<figure class="card fig"><img src="diagrams/data-model_imagen.png" alt="Entity diagram of inventory items, orders, demand forecasts, backlog items, purchase orders, and restock orders, joined by SKU and ID fields"><figcaption>Each entity is one JSON file, except restock orders, which live in memory. The joins are by value (SKU, order ID). No foreign keys are enforced.</figcaption></figure>
+<h3>Demand data fields</h3>
 <table>
   <tr><th>Field</th><th>Meaning</th></tr>
   <tr><td><code>item_sku</code>, <code>item_name</code></td><td>Item identity</td></tr>
@@ -160,7 +170,7 @@
   </div>
 </div>
 
-<footer>Note: the three diagram PNGs for architecture, endpoints, and tech stack predate the Restocking tab. Regenerate them from the .mmd and infographic sources. Generated on December 1, 2026 from the <code>new_features</code> branch. Sources: <code>server/main.py</code>, <code>server/mock_data.py</code>, <code>client/src/main.js</code>, <code>client/src/api.js</code>, <code>client/src/composables/useFilters.js</code>, <code>client/package.json</code>, <code>server/pyproject.toml</code>.</footer>
+<footer>Version 2: all diagrams regenerated with imagen-diagrams and imagen-infographic from the sources in <code>docs/diagrams/</code>, and checked by the label and edge judge. Generated on December 1, 2026 from the <code>new_features</code> branch. Sources: <code>server/main.py</code>, <code>server/mock_data.py</code>, <code>client/src/main.js</code>, <code>client/src/api.js</code>, <code>client/src/composables/useFilters.js</code>, <code>client/package.json</code>, <code>server/pyproject.toml</code>.</footer>
 </main>
 </body>
 </html>
