@@ -1,6 +1,7 @@
 export default {
   // Navigation
   nav: {
+    restocking: '補充発注',
     overview: '概要',
     inventory: '在庫',
     orders: '注文',
@@ -103,6 +104,13 @@ export default {
 
   // Orders
   orders: {
+    submittedOrders: '送信済み発注',
+    leadTime: 'リードタイム(日)',
+    noSubmittedOrders: '送信済みの補充発注はまだありません',
+    submittedOrdersFailed: '送信済み発注を読み込めませんでした',
+    submittedDate: '送信日',
+    totalCost: '合計コスト',
+    submitted: '送信済み',
     title: '注文',
     description: '顧客注文の表示と管理',
     allOrders: 'すべての注文',
@@ -127,6 +135,31 @@ export default {
       expectedDelivery: '予定配達日',
       actualDelivery: '実際の配達日'
     }
+  },
+
+  restocking: {
+    title: '補充発注',
+    description: '予算を選択すると、需要トレンドを優先して補充すべき品目が表示されます',
+    budget: '予算',
+    budgetSlider: '補充予算',
+    totalCost: '合計コスト',
+    remaining: '残り予算',
+    itemCount: '補充品目数',
+    table: {
+      sku: 'SKU',
+      name: '品目名',
+      trend: 'トレンド',
+      quantity: '数量',
+      unitCost: '単価',
+      lineTotal: '小計',
+      leadTime: 'リードタイム(日)'
+    },
+    noItems: 'この予算で補充できる品目はありません',
+    placeOrder: '発注する',
+    placing: '発注中...',
+    orderPlaced: '発注 {id} を送信しました。納品予定日: {date}',
+    viewOrders: '送信済み発注を表示',
+    orderFailed: '発注に失敗しました'
   },
 
   // Finance/Spending
