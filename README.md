@@ -1,10 +1,10 @@
-# Factory Inventory Management System
+# Factory inventory management system
 
-A full-stack demo application for a Claude Code workshop — inventory management, order tracking, demand forecasting, and analytics for factory operations.
+A full-stack demo application for a Claude Code workshop, inventory management, order tracking, demand forecasting, and analytics for factory operations.
 
 ![Dashboard](docs/dashboard-screenshot.png)
 
-## Tech Stack
+## Tech stack
 
 - **Frontend**: Vue 3 + Vite (port 3000)
 - **Backend**: Python FastAPI (port 8001)
@@ -19,7 +19,7 @@ A full-stack demo application for a Claude Code workshop — inventory managemen
 - Backlog monitoring
 - Spending analytics
 
-## Quick Start
+## Quick start
 
 **One-command startup:**
 ```bash
@@ -46,7 +46,20 @@ npm install
 npm run dev
 ```
 
-## API Endpoints
+## Desktop app
+
+The same Vue client also runs as a Tauri 2 desktop app named **Catalyst Inventory**. The app calls the FastAPI backend on port 8001, so start the backend first. Then run:
+
+```bash
+cd client
+npm install
+npm run tauri dev           # dev window, Vite on port 1420
+npx tauri build --debug     # .app bundle in src-tauri/target/debug/bundle/macos/
+```
+
+The web app and the desktop app both have a **System** / **Light** / **Dark** theme control. For prerequisites, tests, the MCP bridge, and known limits, see [desktop/README.md](desktop/README.md).
+
+## API endpoints
 
 All endpoints support optional filtering via query params: `warehouse`, `category`, `status`, `month`
 
@@ -57,7 +70,7 @@ All endpoints support optional filtering via query params: `warehouse`, `categor
 - `GET /api/dashboard/summary` - Summary statistics
 - `GET /api/spending/*` - Spending data
 
-## Demo Data
+## Demo data
 
 Mock data includes:
 - Inventory items (Circuit Boards, Sensors, Actuators, Controllers)
@@ -68,18 +81,18 @@ Mock data includes:
 
 Data files: `server/data/*.json`
 
-## Production Build
+## Production build
 
 ```bash
 cd client
 npm run build  # Output: client/dist/
 ```
 
-## Platform Notes
+## Platform notes
 
 **macOS/Linux:** The one-command startup script (`./scripts/start.sh`) and stop script (`./scripts/stop.sh`) work out of the box.
 
-**Windows:** The shell scripts in `scripts/` are macOS/Linux only. Use the manual startup commands instead — run each in a separate terminal:
+**Windows:** The shell scripts in `scripts/` are macOS/Linux only. Use the manual startup commands instead, run each in a separate terminal:
 
 Backend:
 ```bash

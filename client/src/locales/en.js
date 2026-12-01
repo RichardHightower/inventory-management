@@ -7,8 +7,23 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    reports: 'Reports',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
+  },
+
+  theme: {
+    label: 'Theme',
+    system: 'System',
+    light: 'Light',
+    dark: 'Dark'
+  },
+
+  backend: {
+    unreachable: 'The backend at {url} is not reachable.',
+    startHint: 'Start it with',
+    retry: 'Retry',
+    retrying: 'Retrying...'
   },
 
   // Dashboard

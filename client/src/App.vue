@@ -1,34 +1,48 @@
 <template>
   <div class="app">
-    <header class="top-nav">
-      <div class="nav-container">
+    <!-- data-tauri-drag-region: only the element itself drags, so links and buttons stay clickable -->
+    <header class="top-nav" data-tauri-drag-region>
+      <div class="nav-container" data-tauri-drag-region>
         <div class="logo">
           <h1>{{ t('nav.companyName') }}</h1>
           <span class="subtitle">{{ t('nav.subtitle') }}</span>
         </div>
         <nav class="nav-tabs">
-          <router-link to="/" :class="{ active: $route.path === '/' }">
+          <router-link to="/" data-testid="nav-overview" :class="{ active: $route.path === '/' }">
             {{ t('nav.overview') }}
           </router-link>
-          <router-link to="/inventory" :class="{ active: $route.path === '/inventory' }">
+          <router-link to="/inventory" data-testid="nav-inventory" :class="{ active: $route.path === '/inventory' }">
             {{ t('nav.inventory') }}
           </router-link>
-          <router-link to="/orders" :class="{ active: $route.path === '/orders' }">
+          <router-link to="/orders" data-testid="nav-orders" :class="{ active: $route.path === '/orders' }">
             {{ t('nav.orders') }}
           </router-link>
-          <router-link to="/spending" :class="{ active: $route.path === '/spending' }">
+          <router-link to="/spending" data-testid="nav-finance" :class="{ active: $route.path === '/spending' }">
             {{ t('nav.finance') }}
           </router-link>
-          <router-link to="/demand" :class="{ active: $route.path === '/demand' }">
+          <router-link to="/demand" data-testid="nav-demand" :class="{ active: $route.path === '/demand' }">
             {{ t('nav.demandForecast') }}
           </router-link>
-          <router-link to="/restocking" :class="{ active: $route.path === '/restocking' }">
+          <router-link to="/restocking" data-testid="nav-restocking" :class="{ active: $route.path === '/restocking' }">
             {{ t('nav.restocking') }}
           </router-link>
-          <router-link to="/reports" :class="{ active: $route.path === '/reports' }">
-            Reports
+          <router-link to="/reports" data-testid="nav-reports" :class="{ active: $route.path === '/reports' }">
+            {{ t('nav.reports') }}
           </router-link>
         </nav>
+        <div class="theme-toggle" role="group" :aria-label="t('theme.label')" data-testid="theme-toggle">
+          <button
+            v-for="m in themeModes"
+            :key="m"
+            type="button"
+            :data-testid="'theme-' + m"
+            :aria-pressed="themeMode === m ? 'true' : 'false'"
+            :class="{ active: themeMode === m }"
+            @click="setThemeMode(m)"
+          >
+            {{ t('theme.' + m) }}
+          </button>
+        </div>
         <LanguageSwitcher />
         <ProfileMenu
           @show-profile-details="showProfileDetails = true"
@@ -38,7 +52,24 @@
     </header>
     <FilterBar />
     <main class="main-content">
-      <router-view />
+      <div v-if="backendDown" class="backend-error" role="alert" data-testid="backend-error">
+        <div class="backend-error-text">
+          <strong>{{ t('backend.unreachable', { url: apiBaseUrl }) }}</strong>
+          <span>{{ t('backend.startHint') }} <code>cd server &amp;&amp; uv run python main.py</code></span>
+        </div>
+        <button
+          type="button"
+          class="backend-retry"
+          data-testid="backend-retry"
+          :disabled="retrying"
+          :aria-busy="retrying ? 'true' : 'false'"
+          @click="retry"
+        >
+          {{ retrying ? t('backend.retrying') : t('backend.retry') }}
+        </button>
+      </div>
+      <!-- retryKey changes after a successful retry, which remounts the view so it loads again -->
+      <router-view :key="retryKey" />
     </main>
 
     <ProfileDetailsModal
@@ -62,6 +93,8 @@ import { ref, onMounted, computed } from 'vue'
 import { api } from './api'
 import { useAuth } from './composables/useAuth'
 import { useI18n } from './composables/useI18n'
+import { useTheme } from './composables/useTheme'
+import { useBackendStatus } from './composables/useBackendStatus'
 import FilterBar from './components/FilterBar.vue'
 import ProfileMenu from './components/ProfileMenu.vue'
 import ProfileDetailsModal from './components/ProfileDetailsModal.vue'
@@ -80,6 +113,8 @@ export default {
   setup() {
     const { currentUser } = useAuth()
     const { t } = useI18n()
+    const { mode: themeMode, modes: themeModes, setMode: setThemeMode } = useTheme()
+    const { backendDown, retrying, retryKey, retry, apiBaseUrl } = useBackendStatus()
     const showProfileDetails = ref(false)
     const showTasks = ref(false)
     const apiTasks = ref([])
@@ -153,6 +188,14 @@ export default {
 
     return {
       t,
+      themeMode,
+      themeModes,
+      setThemeMode,
+      backendDown,
+      retrying,
+      retryKey,
+      retry,
+      apiBaseUrl,
       showProfileDetails,
       showTasks,
       tasks,
@@ -173,8 +216,8 @@ export default {
 
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-  background: #f8fafc;
-  color: #1e293b;
+  background: var(--bg-app);
+  color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -186,9 +229,9 @@ body {
 }
 
 .top-nav {
-  background: #ffffff;
-  border-bottom: 1px solid #e2e8f0;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
   position: sticky;
   top: 0;
   z-index: 100;
@@ -221,16 +264,16 @@ body {
 .logo h1 {
   font-size: 1.375rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text-primary);
   letter-spacing: -0.025em;
 }
 
 .subtitle {
   font-size: 0.813rem;
-  color: #64748b;
+  color: var(--text-muted);
   font-weight: 400;
   padding-left: 0.75rem;
-  border-left: 1px solid #e2e8f0;
+  border-left: 1px solid var(--border);
 }
 
 .nav-tabs {
@@ -240,7 +283,7 @@ body {
 
 .nav-tabs a {
   padding: 0.625rem 1.25rem;
-  color: #64748b;
+  color: var(--text-muted);
   text-decoration: none;
   font-weight: 500;
   font-size: 0.938rem;
@@ -250,13 +293,13 @@ body {
 }
 
 .nav-tabs a:hover {
-  color: #0f172a;
-  background: #f1f5f9;
+  color: var(--text-primary);
+  background: var(--bg-hover);
 }
 
 .nav-tabs a.active {
-  color: #2563eb;
-  background: #eff6ff;
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .nav-tabs a.active::after {
@@ -266,7 +309,7 @@ body {
   left: 0;
   right: 0;
   height: 2px;
-  background: #2563eb;
+  background: var(--accent);
 }
 
 .main-content {
@@ -284,13 +327,13 @@ body {
 .page-header h2 {
   font-size: 1.875rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text-primary);
   margin-bottom: 0.375rem;
   letter-spacing: -0.025em;
 }
 
 .page-header p {
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 0.938rem;
 }
 
@@ -302,20 +345,20 @@ body {
 }
 
 .stat-card {
-  background: white;
+  background: var(--bg-surface);
   padding: 1.25rem;
   border-radius: 10px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border);
   transition: all 0.2s ease;
 }
 
 .stat-card:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
 }
 
 .stat-label {
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 0.875rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -326,31 +369,31 @@ body {
 .stat-value {
   font-size: 2.25rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text-primary);
   letter-spacing: -0.025em;
 }
 
 .stat-card.warning .stat-value {
-  color: #ea580c;
+  color: var(--warning);
 }
 
 .stat-card.success .stat-value {
-  color: #059669;
+  color: var(--success);
 }
 
 .stat-card.danger .stat-value {
-  color: #dc2626;
+  color: var(--danger);
 }
 
 .stat-card.info .stat-value {
-  color: #2563eb;
+  color: var(--accent);
 }
 
 .card {
-  background: white;
+  background: var(--bg-surface);
   border-radius: 10px;
   padding: 1.25rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border);
   margin-bottom: 1.25rem;
 }
 
@@ -360,13 +403,13 @@ body {
   align-items: center;
   margin-bottom: 1rem;
   padding-bottom: 0.875rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--border);
 }
 
 .card-title {
   font-size: 1.125rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text-primary);
   letter-spacing: -0.025em;
 }
 
@@ -380,16 +423,16 @@ table {
 }
 
 thead {
-  background: #f8fafc;
-  border-top: 1px solid #e2e8f0;
-  border-bottom: 1px solid #e2e8f0;
+  background: var(--bg-subtle);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
 }
 
 th {
   text-align: left;
   padding: 0.5rem 0.75rem;
   font-weight: 600;
-  color: #475569;
+  color: var(--text-secondary);
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -397,8 +440,8 @@ th {
 
 td {
   padding: 0.5rem 0.75rem;
-  border-top: 1px solid #f1f5f9;
-  color: #334155;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-body);
   font-size: 0.875rem;
 }
 
@@ -407,7 +450,7 @@ tbody tr {
 }
 
 tbody tr:hover {
-  background: #f8fafc;
+  background: var(--bg-app);
 }
 
 .badge {
@@ -421,69 +464,287 @@ tbody tr:hover {
 }
 
 .badge.success {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--success-soft);
+  color: var(--success-text);
 }
 
 .badge.warning {
-  background: #fed7aa;
-  color: #92400e;
+  background: var(--warning-soft);
+  color: var(--warning-text);
 }
 
 .badge.danger {
-  background: #fecaca;
-  color: #991b1b;
+  background: var(--danger-soft);
+  color: var(--danger-text);
 }
 
 .badge.info {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--accent-soft-strong);
+  color: var(--accent-text);
 }
 
 .badge.increasing {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--success-soft);
+  color: var(--success-text);
 }
 
 .badge.decreasing {
-  background: #fecaca;
-  color: #991b1b;
+  background: var(--danger-soft);
+  color: var(--danger-text);
 }
 
 .badge.stable {
-  background: #e0e7ff;
-  color: #3730a3;
+  background: var(--info-soft);
+  color: var(--info-text);
 }
 
 .badge.high {
-  background: #fecaca;
-  color: #991b1b;
+  background: var(--danger-soft);
+  color: var(--danger-text);
 }
 
 .badge.medium {
-  background: #fed7aa;
-  color: #92400e;
+  background: var(--warning-soft);
+  color: var(--warning-text);
 }
 
 .badge.low {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--accent-soft-strong);
+  color: var(--accent-text);
 }
 
 .loading {
   text-align: center;
   padding: 3rem;
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 0.938rem;
 }
 
 .error {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #991b1b;
+  background: var(--danger-softer);
+  border: 1px solid var(--danger-soft);
+  color: var(--danger-text);
   padding: 1rem;
   border-radius: 8px;
   margin: 1rem 0;
   font-size: 0.938rem;
+}
+
+/* The theme toggle adds width to the header: keep one line and drop the subtitle on narrower windows */
+.logo,
+.nav-tabs {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.nav-tabs a {
+  padding-left: 0.875rem;
+  padding-right: 0.875rem;
+}
+
+@media (max-width: 1699px) {
+  .subtitle {
+    display: none;
+  }
+}
+
+/* Theme toggle: segmented control */
+.theme-toggle {
+  display: inline-flex;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  overflow: hidden;
+  margin-right: 1rem;
+  flex-shrink: 0;
+}
+
+.theme-toggle button {
+  padding: 0.3rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-family: inherit;
+  color: var(--text-muted);
+  background: var(--bg-surface);
+  border: none;
+  border-left: 1px solid var(--border-strong);
+  cursor: pointer;
+}
+
+.theme-toggle button:first-child {
+  border-left: none;
+}
+
+.theme-toggle button:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.theme-toggle button.active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+/* Backend-down panel */
+.backend-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: var(--danger-softer);
+  border: 1px solid var(--danger-soft);
+  color: var(--danger-text);
+  padding: 0.875rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1.25rem;
+  font-size: 0.875rem;
+}
+
+.backend-error-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.backend-error code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: var(--danger-soft);
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.backend-retry {
+  flex-shrink: 0;
+  padding: 0.4rem 1rem;
+  font-size: 0.813rem;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--text-on-accent);
+  background: var(--danger-solid);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.backend-retry:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* ---- Desktop (Tauri) only. The web build never gets html.desktop. ---- */
+html.desktop .app {
+  height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The header is the macOS overlay title bar; 80px on the left clears the traffic lights. */
+html.desktop .top-nav {
+  position: static;
+  flex-shrink: 0;
+  box-shadow: none;
+}
+
+html.desktop .nav-container {
+  max-width: none;
+  margin: 0;
+  height: 52px;
+  padding: 0 1rem 0 80px;
+}
+
+html.desktop .logo h1 {
+  font-size: 0.938rem;
+  letter-spacing: -0.01em;
+}
+
+html.desktop .subtitle {
+  display: none;
+}
+
+/* Tabs: native segmented group, no underline bar */
+html.desktop .nav-container > .nav-tabs {
+  margin-left: auto;
+  margin-right: 0.75rem;
+  gap: 2px;
+  padding: 2px;
+  background: var(--bg-hover);
+  border-radius: 8px;
+}
+
+html.desktop .nav-tabs a {
+  padding: 0.25rem 0.75rem;
+  font-size: 0.813rem;
+  border-radius: 6px;
+}
+
+html.desktop .nav-tabs a:hover {
+  background: transparent;
+  color: var(--text-primary);
+}
+
+html.desktop .nav-tabs a.active {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+html.desktop .nav-tabs a.active::after {
+  display: none;
+}
+
+html.desktop .nav-container > .language-switcher,
+html.desktop .theme-toggle {
+  margin-right: 0.5rem;
+}
+
+html.desktop .main-content {
+  max-width: none;
+  margin: 0;
+  padding: 1rem 1.25rem;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+html.desktop .page-header {
+  margin-bottom: 1rem;
+}
+
+html.desktop .page-header h2 {
+  font-size: 1.375rem;
+}
+
+html.desktop .filters-bar {
+  position: static;
+  flex-shrink: 0;
+  padding: 0.375rem 0;
+}
+
+html.desktop .filters-container {
+  max-width: none;
+  margin: 0;
+  padding: 0 1.25rem;
+}
+
+html.desktop button,
+html.desktop select {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  border-radius: 6px;
+}
+
+html.desktop {
+  accent-color: var(--accent);
+}
+
+html.desktop .theme-toggle button {
+  font-size: 12px;
+  border-radius: 0;
+}
+
+html.desktop .stat-card,
+html.desktop .card {
+  padding: 1rem;
 }
 </style>

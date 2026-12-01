@@ -1,0 +1,32 @@
+[package]
+name = "catalyst-inventory"
+version = "1.0.0"
+description = "Catalyst Inventory desktop app (Tauri shell around the Vue client)"
+authors = ["Spillwave Solutions"]
+license = ""
+edition = "2021"
+rust-version = "1.77.2"
+
+[lib]
+name = "app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.5.3", features = [] }
+
+[dependencies]
+serde_json = "1.0"
+log = "0.4"
+tauri = { version = "2.9.5", features = [] }
+tauri-plugin-log = "2"
+# Agent-driving MCP bridge for @hypothesi/tauri-mcp-server. Opt-in through the
+# `mcp-bridge` feature so release builds never compile it in. Keep it on the
+# same minor version (0.12) as the npm server in .mcp.json.
+tauri-plugin-mcp-bridge = { version = "0.12", optional = true }
+
+[features]
+mcp-bridge = ["dep:tauri-plugin-mcp-bridge"]
+
+[dev-dependencies]
+# Mock runtime for the builder smoke test in lib.rs.
+tauri = { version = "2.9.5", features = ["test"] }

@@ -1,0 +1,170 @@
+/*
+ * Theme tokens for the web and desktop builds.
+ *
+ * useTheme.js sets <html data-theme="light|dark"> from the saved choice
+ * (System / Light / Dark). Components use only these variables, never raw hex,
+ * so one attribute switch recolors the whole app.
+ *
+ * Dark values are Tailwind slate shades. Text pairs keep WCAG AA contrast:
+ * --text-primary on --bg-surface is 15.8:1 (light) and 13.4:1 (dark),
+ * --text-muted on --bg-surface is 4.8:1 (light) and 5.9:1 (dark).
+ */
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg-app: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f8fafc;
+  --bg-hover: #f1f5f9;
+  --bg-overlay: rgba(15, 23, 42, 0.5);
+
+  /* Borders */
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --border-subtle: #f1f5f9;
+
+  /* Text */
+  --text-primary: #0f172a;
+  --text-body: #334155;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-faint: #94a3b8;
+  --text-on-accent: #ffffff;
+
+  /* Accent */
+  --accent: #2563eb;
+  --accent-strong: #1d4ed8;
+  --accent-bright: #3b82f6;
+  --accent-soft: #eff6ff;
+  --accent-soft-strong: #dbeafe;
+  --accent-text: #1e40af;
+  --accent-alt: #8b5cf6;
+  --accent-alt-soft: #f5f3ff;
+
+  /* Status */
+  --success: #059669;
+  --success-bright: #10b981;
+  --success-soft: #d1fae5;
+  --success-text: #065f46;
+  --warning: #d97706;
+  --warning-bright: #f59e0b;
+  --warning-soft: #fed7aa;
+  --warning-softer: #fffbeb;
+  --warning-text: #92400e;
+  --danger: #dc2626;
+  --danger-bright: #ef4444;
+  --danger-soft: #fecaca;
+  --danger-softer: #fef2f2;
+  --danger-text: #991b1b;
+  --info-soft: #e0e7ff;
+  --info-text: #3730a3;
+
+  /* Solid fills that carry white text. Dark mode keeps them deep so white stays readable. */
+  --accent-solid: #2563eb;
+  --danger-solid: #dc2626;
+  --muted-solid: #64748b;
+  --muted-solid-hover: #475569;
+  --bg-inverse: #0f172a;
+  /* Neutral chart series (was near-black in light mode) */
+  --chart-neutral: #0f172a;
+
+  /* Effects */
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg-app: #0b1120;
+  --bg-surface: #111827;
+  --bg-subtle: #1e293b;
+  --bg-hover: #1e293b;
+  --bg-overlay: rgba(2, 6, 23, 0.7);
+
+  --border: #334155;
+  --border-strong: #475569;
+  --border-subtle: #1e293b;
+
+  --text-primary: #f1f5f9;
+  --text-body: #e2e8f0;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-faint: #64748b;
+  --text-on-accent: #ffffff;
+
+  --accent: #60a5fa;
+  --accent-strong: #3b82f6;
+  --accent-bright: #3b82f6;
+  --accent-soft: rgba(59, 130, 246, 0.16);
+  --accent-soft-strong: rgba(59, 130, 246, 0.28);
+  --accent-text: #bfdbfe;
+  --accent-alt: #a78bfa;
+  --accent-alt-soft: rgba(139, 92, 246, 0.16);
+
+  --success: #34d399;
+  --success-bright: #10b981;
+  --success-soft: rgba(16, 185, 129, 0.18);
+  --success-text: #a7f3d0;
+  --warning: #fbbf24;
+  --warning-bright: #f59e0b;
+  --warning-soft: rgba(245, 158, 11, 0.2);
+  --warning-softer: rgba(245, 158, 11, 0.1);
+  --warning-text: #fde68a;
+  --danger: #f87171;
+  --danger-bright: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.2);
+  --danger-softer: rgba(239, 68, 68, 0.1);
+  --danger-text: #fecaca;
+  --info-soft: rgba(99, 102, 241, 0.2);
+  --info-text: #c7d2fe;
+
+  --accent-solid: #2563eb;
+  --danger-solid: #dc2626;
+  --muted-solid: #475569;
+  --muted-solid-hover: #64748b;
+  --bg-inverse: #334155;
+  --chart-neutral: #cbd5e1;
+
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.3);
+}
+
+/*
+ * Desktop mode: main.js adds html.desktop only inside the Tauri webview
+ * (window.__TAURI_INTERNALS__), so none of this reaches the web build.
+ */
+html.desktop {
+  --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  font-size: 14px;
+  height: 100%;
+  overflow: hidden;
+}
+
+html.desktop body {
+  height: 100%;
+  overflow: hidden;
+  /* App chrome is not text the user selects. Content areas opt back in below. */
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+
+html.desktop input,
+html.desktop textarea,
+html.desktop td,
+html.desktop .selectable {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+html.desktop button,
+html.desktop select,
+html.desktop input {
+  font-family: var(--font-ui);
+}

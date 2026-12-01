@@ -7,8 +7,23 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    reports: 'レポート',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
+  },
+
+  theme: {
+    label: 'テーマ',
+    system: 'システム',
+    light: 'ライト',
+    dark: 'ダーク'
+  },
+
+  backend: {
+    unreachable: '{url} のバックエンドに接続できません。',
+    startHint: '次のコマンドで起動してください',
+    retry: '再試行',
+    retrying: '再試行中...'
   },
 
   // Dashboard
