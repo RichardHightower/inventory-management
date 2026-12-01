@@ -1,0 +1,14 @@
+flowchart LR
+  Dash["Dashboard /"] --> E1["/api/dashboard/summary"]
+  Dash --> E2["/api/orders"]
+  Dash --> E3["/api/inventory"]
+  Dash --> E4["/api/backlog"]
+  Inv["Inventory /inventory"] --> E3
+  Ord["Orders /orders"] --> E2
+  Spend["Spending /spending"] --> E5["/api/spending/*"]
+  Spend --> E2
+  Dem["Demand /demand"] --> E6["/api/demand"]
+  Dem --> E3
+  Rep["Reports /reports"] --> E7["/api/reports/*"]
+  App["App.vue tasks"] -.-> X1["/api/tasks: missing, 404"]
+  Back["Backlog.vue: no route"] -.-> E4

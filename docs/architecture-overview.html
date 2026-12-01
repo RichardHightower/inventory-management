@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catalyst Components: Architecture Overview</title>
+<style>
+  :root {
+    --ink: #0f172a; --muted: #64748b; --line: #e2e8f0; --bg: #f8fafc; --card: #ffffff;
+    --vue: #15803d; --vue-bg: #f0fdf4; --api: #1d4ed8; --api-bg: #eff6ff;
+    --data: #b45309; --data-bg: #fffbeb; --warn: #b91c1c; --warn-bg: #fef2f2;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--ink); color: #fff; padding: 28px 40px; }
+  header h1 { margin: 0 0 4px; font-size: 24px; font-weight: 600; }
+  header p { margin: 0; color: #cbd5e1; }
+  main { max-width: 1120px; margin: 0 auto; padding: 32px 40px 64px; }
+  h2 { font-size: 18px; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 20px; }
+  .grid { display: grid; gap: 16px; }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g2 { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 860px) { .g3, .g2 { grid-template-columns: 1fr; } }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 4px; margin-bottom: 8px; }
+  .t-vue { color: var(--vue); background: var(--vue-bg); }
+  .t-api { color: var(--api); background: var(--api-bg); }
+  .t-data { color: var(--data); background: var(--data-bg); }
+  .card h3 { margin: 0 0 8px; font-size: 16px; }
+  ul { margin: 6px 0 0; padding-left: 18px; }
+  li { margin: 3px 0; }
+  code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 14px; }
+  th { background: #f1f5f9; font-weight: 600; }
+  .missing { color: var(--warn); font-weight: 600; }
+  .note { border-left: 4px solid var(--warn); background: var(--warn-bg); padding: 12px 16px; border-radius: 4px; }
+  ol.flow { counter-reset: s; list-style: none; padding: 0; margin: 0; }
+  ol.flow li { counter-increment: s; position: relative; padding: 8px 0 8px 40px; }
+  ol.flow li::before { content: counter(s); position: absolute; left: 0; top: 7px; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 13px; text-align: center; line-height: 26px; }
+  .fig { padding: 12px; margin: 0 0 16px; } .fig img { width: 100%; height: auto; display: block; border-radius: 6px; } .fig figcaption { color: var(--muted); font-size: 13px; margin-top: 8px; }
+  svg text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  footer { color: var(--muted); font-size: 13px; margin-top: 48px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Catalyst Components: Factory Inventory Management</h1>
+  <p>Architecture overview: system layout, tech stack, and data flow</p>
+</header>
+<main>
+
+<h2>System architecture</h2>
+<figure class="card fig"><img src="diagrams/architecture_imagen.png" alt="Vue 3 SPA on port 3000 calls the FastAPI server on port 8001 over HTTP GET; the server loads seven JSON files into memory at startup"><figcaption>The browser app calls the FastAPI server. The server reads the JSON files one time, at startup.</figcaption></figure>
+
+<h2>Tech stack</h2>
+<figure class="card fig"><img src="diagrams/techstack_imagen.png" alt="Tech stack: frontend Vue 3 and Vite, backend FastAPI and Pydantic, data in seven JSON files, tooling uv, npm and pytest"><figcaption>Three layers and no database.</figcaption></figure>
+<div class="grid g3">
+  <div class="card">
+    <span class="tag t-vue">Frontend</span>
+    <h3>Vue 3 + Vite</h3>
+    <ul>
+      <li>Vue 3.4, Composition API</li>
+      <li>vue-router 4 (HTML5 history)</li>
+      <li>axios 1.6 for HTTP</li>
+      <li>Vite 8 dev server on port 3000</li>
+      <li>Custom SVG charts, CSS Grid, no UI library</li>
+      <li>English and Japanese locales</li>
+    </ul>
+  </div>
+  <div class="card">
+    <span class="tag t-api">Backend</span>
+    <h3>Python FastAPI</h3>
+    <ul>
+      <li>Python 3.11 or later, managed with uv</li>
+      <li>FastAPI 0.110+, uvicorn</li>
+      <li>Pydantic 2 response models</li>
+      <li>Read-only GET endpoints</li>
+      <li>Auto docs at <code>/docs</code></li>
+    </ul>
+  </div>
+  <div class="card">
+    <span class="tag t-data">Data and tests</span>
+    <h3>JSON + pytest</h3>
+    <ul>
+      <li>7 JSON files, about 180 KB in total</li>
+      <li>Loaded into memory at startup</li>
+      <li>pytest with FastAPI TestClient</li>
+      <li>Tests in <code>tests/backend/</code></li>
+      <li><code>scripts/start.sh</code> starts both servers</li>
+    </ul>
+  </div>
+</div>
+
+<h2>Data flow: a filter change on the Dashboard</h2>
+<figure class="card fig"><img src="diagrams/dataflow_imagen.png" alt="Sequence: user picks a filter, useFilters updates, the view calls api.js, FastAPI filters in-memory data and returns JSON, the view computes KPIs"><figcaption>One filter change, from the click to the redrawn charts.</figcaption></figure>
+<div class="card">
+<ol class="flow">
+  <li>The user picks a value in <code>FilterBar.vue</code>: Time Period, Location, Category, or Order Status.</li>
+  <li><code>useFilters.js</code> holds the four values as shared refs. Every view sees the same values.</li>
+  <li>The view calls <code>getCurrentFilters()</code>. This maps Location to <code>warehouse</code> and Time Period to <code>month</code>.</li>
+  <li><code>api.js</code> drops each <code>all</code> value and sends <code>GET /api/orders?warehouse=...&amp;month=...</code> with axios.</li>
+  <li>FastAPI runs <code>apply_filters()</code> on the in-memory list, then <code>filter_by_month()</code>. A quarter such as <code>Q3-2025</code> expands to three months.</li>
+  <li>Pydantic validates the list against the response model. FastAPI returns JSON.</li>
+  <li>The view stores the raw data in a ref. Computed properties derive the KPIs, chart series, and tables.</li>
+</ol>
+</div>
+
+<h2>Views and the endpoints they call</h2>
+<figure class="card fig"><img src="diagrams/endpoints_imagen.png" alt="Map of each view to the API endpoints it calls; dashed lines show Backlog.vue with no route and App.vue tasks calling a missing endpoint"><figcaption>Dashed lines show the two gaps: the Backlog view has no route, and the tasks endpoint does not exist.</figcaption></figure>
+<table>
+  <tr><th>View</th><th>Route</th><th>Endpoints</th><th>Uses filters</th></tr>
+  <tr><td>Dashboard</td><td><code>/</code></td><td>dashboard/summary, orders, inventory, backlog</td><td>Yes</td></tr>
+  <tr><td>Inventory</td><td><code>/inventory</code></td><td>inventory</td><td>Warehouse, category</td></tr>
+  <tr><td>Orders</td><td><code>/orders</code></td><td>orders</td><td>All four</td></tr>
+  <tr><td>Spending (nav label "Finance")</td><td><code>/spending</code></td><td>spending/summary, monthly, categories, transactions; orders</td><td>Orders only</td></tr>
+  <tr><td>Demand Forecast</td><td><code>/demand</code></td><td>demand, inventory</td><td>No</td></tr>
+  <tr><td>Reports</td><td><code>/reports</code></td><td>reports/quarterly, reports/monthly-trends (axios direct, not through api.js)</td><td>No</td></tr>
+  <tr><td>Backlog</td><td><span class="missing">no route</span></td><td>backlog, inventory</td><td>No</td></tr>
+</table>
+
+<h2>Things a new developer should know</h2>
+<div class="grid g2">
+  <div class="note">
+    <strong>Client calls with no server endpoint.</strong> <code>api.js</code> calls <code>/api/tasks</code> (GET, POST, PATCH, DELETE) and <code>/api/purchase-orders</code>. <code>main.py</code> has none of these routes, so the calls return 404.
+  </div>
+  <div class="note">
+    <strong>Backlog view is not routed.</strong> <code>views/Backlog.vue</code> exists, but <code>main.js</code> has no route for it and the nav has no link. The Dashboard shows backlog data instead.
+  </div>
+  <div class="card">
+    <strong>State is in memory only.</strong> The server has no write endpoints and no database. A server restart reloads the JSON files.
+  </div>
+  <div class="card">
+    <strong>Hard-coded base URL.</strong> <code>api.js</code> and <code>Reports.vue</code> use <code>http://localhost:8001</code>. The Vite config has no proxy.
+  </div>
+</div>
+
+<footer>Generated on December 1, 2026 from the <code>new_features</code> branch. Sources: <code>server/main.py</code>, <code>server/mock_data.py</code>, <code>client/src/main.js</code>, <code>client/src/api.js</code>, <code>client/src/composables/useFilters.js</code>, <code>client/package.json</code>, <code>server/pyproject.toml</code>.</footer>
+</main>
+</body>
+</html>
