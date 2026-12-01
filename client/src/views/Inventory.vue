@@ -32,6 +32,14 @@
               </svg>
             </button>
           </div>
+          <button
+            type="button"
+            class="export-btn"
+            :disabled="!filteredItems.length"
+            @click="exportCsv"
+          >
+            {{ t('inventory.exportCsv') }}
+          </button>
         </div>
         <div class="table-container">
           <table>
@@ -201,10 +209,47 @@ export default {
       showItemModal.value = true
     }
 
+    // Escape one CSV field; guard string fields against formula injection
+    const csvField = (value) => {
+      let s = value == null ? '' : String(value)
+      if (typeof value === 'string' && /^[=+\-@]/.test(s)) s = "'" + s
+      return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s
+    }
+
+    const exportCsv = () => {
+      const keys = ['sku', 'itemName', 'category', 'quantityOnHand', 'reorderPoint', 'unitCost', 'totalValue', 'location', 'status']
+      const rows = filteredItems.value.map(item => [
+        item.sku,
+        item.name,
+        item.category,
+        item.quantity_on_hand,
+        item.reorder_point,
+        item.unit_cost,
+        (item.quantity_on_hand * item.unit_cost).toFixed(2),
+        item.location,
+        getStockStatus(item)
+      ])
+      const lines = [keys.map(k => t(`inventory.table.${k}`)), ...rows]
+      const csv = lines.map(r => r.map(csvField).join(',')).join('\r\n')
+      const d = new Date()
+      const pad = (n) => String(n).padStart(2, '0')
+      const stamp = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+      // BOM so Excel reads UTF-8 (Japanese) correctly
+      const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' }))
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `inventory-${stamp}.csv`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      URL.revokeObjectURL(url)
+    }
+
     onMounted(loadInventory)
 
     return {
       t,
+      exportCsv,
       loading,
       error,
       items,
@@ -315,6 +360,29 @@ export default {
 .clear-search svg {
   width: 18px;
   height: 18px;
+}
+
+.export-btn {
+  padding: 0.5rem 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: white;
+  color: #0f172a;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.export-btn:hover:not(:disabled) {
+  background: #f8fafc;
+  border-color: #64748b;
+}
+
+.export-btn:disabled {
+  color: #94a3b8;
+  background: #f8fafc;
+  cursor: not-allowed;
 }
 
 .loading,
