@@ -1,0 +1,11 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Default permissions plus the window controls the overlay title bar needs (drag, double-click to zoom). The webview reaches the FastAPI backend with fetch/XHR, which the CSP connect-src allows; no HTTP plugin permission is needed.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-toggle-maximize"
+  ]
+}

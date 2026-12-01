@@ -1,0 +1,1 @@
+{"mcpServers":{"tauri":{"command":"npx","args":["-y","@hypothesi/tauri-mcp-server@0.12.0"]},"playwright":{"command":"npx","args":["-y","@playwright/mcp@0.0.37"]}}}

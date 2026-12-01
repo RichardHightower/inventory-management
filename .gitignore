@@ -51,5 +51,9 @@ logs/
 # Playwright MCP artifacts
 .playwright-mcp/
 
+# Playwright e2e output (client/e2e)
+client/test-results/
+client/playwright-report/
+
 # Environment variables
 .env

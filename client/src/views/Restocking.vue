@@ -179,7 +179,7 @@ export default {
 
 .slider-label {
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .budget-slider {
@@ -195,8 +195,8 @@ export default {
 
 .place-order {
   padding: 0.625rem 1.25rem;
-  background: #0f172a;
-  color: white;
+  background: var(--bg-inverse);
+  color: var(--text-on-accent);
   border: none;
   border-radius: 6px;
   font-weight: 500;
@@ -204,15 +204,15 @@ export default {
 }
 
 .place-order:disabled {
-  background: #94a3b8;
+  background: var(--text-faint);
   cursor: not-allowed;
 }
 
 .confirmation {
-  color: #166534;
+  color: var(--success-text);
 }
 
 .order-error {
-  color: #991b1b;
+  color: var(--danger-text);
 }
 </style>
